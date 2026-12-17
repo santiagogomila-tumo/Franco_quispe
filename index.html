@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2f3b52">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Mascota 3310</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100dvh; overflow: hidden;
+      background: #2f3b52; touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+    body {
+      font-family: 'Press Start 2P', monospace;
+      display: flex; justify-content: center; align-items: stretch;
+    }
+    .nokia {
+      background: #2f3b52; width: 100%; height: 100dvh;
+      padding: max(env(safe-area-inset-top), .8rem) max(env(safe-area-inset-right), .7rem) max(env(safe-area-inset-bottom), .8rem) max(env(safe-area-inset-left), .7rem);
+      display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+    }
+    .altavoz { width: 48px; height: 6px; background: #151b26; border-radius: 8px; margin: 0 auto .35rem; flex-shrink: 0; }
+    .marca { color: #cbd5e1; font-size: .65rem; letter-spacing: 3px; margin-bottom: .5rem; flex-shrink: 0; }
+    .marco {
+      background: #94a3b8; padding: 8px; border-radius: 14px 14px 20px 20px;
+      margin-bottom: .65rem; flex: 1; display: flex; flex-direction: column; min-height: 0;
+    }
+    .lcd {
+      background: #9bbc0f; color: #0f380f; border: 3px solid #306230; border-radius: 6px;
+      background-image: linear-gradient(rgba(15,56,15,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(15,56,15,.08) 1px, transparent 1px);
+      background-size: 3px 3px; padding: 10px; flex: 1; min-height: 0;
+      display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cabecera { display: flex; justify-content: space-between; align-items: center; font-size: .42rem; padding-bottom: 5px; border-bottom: 2px dashed #0f380f; margin-bottom: .4rem; gap: 4px; flex-shrink: 0; }
+    #vida { border: 1px solid #0f380f; background: #8bac0f; padding: 4px 5px; white-space: nowrap; }
+    #vida.muerto, #dinero { background: #0f380f; color: #9bbc0f; padding: 4px 5px; white-space: nowrap; }
+    #titulo { cursor: pointer; border-bottom: 1px dotted #0f380f; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 0; }
+    .vista { display: none; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; }
+    .vista.activa { display: flex; }
+    .mascota-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 90px; }
+    #emoji { font-size: clamp(3.4rem, 18vw, 4.8rem); min-height: 64px; display: flex; align-items: center; justify-content: center; filter: grayscale(100%) contrast(220%) brightness(75%); margin: .25rem 0; user-select: none; }
+    #msg { font-size: .44rem; min-height: 16px; margin-bottom: .35rem; line-height: 1.3; }
+    .stats { display: flex; flex-direction: column; gap: .52rem; text-align: left; flex-shrink: 0; }
+    .stat-txt { display: flex; justify-content: space-between; font-size: .44rem; margin-bottom: .2rem; }
+    .barra-bg { width: 100%; height: 11px; background: #8bac0f; border: 2px solid #0f380f; padding: 1px; }
+    .barra { height: 100%; background: #0f380f; transition: width .2s steps(10); }
+    .subtitulo { font-size: .48rem; margin-bottom: .45rem; flex-shrink: 0; }
+    .lista { display: flex; flex-direction: column; gap: .42rem; flex: 1; overflow-y: auto; margin-bottom: .4rem; -webkit-overflow-scrolling: touch; }
+    button { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .btn-lcd {
+      font-family: inherit; background: #8bac0f; color: #0f380f; border: 2px solid #0f380f;
+      padding: .75rem .5rem; font-size: .42rem; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; width: 100%; flex-shrink: 0;
+    }
+    .btn-lcd:active, .btn-lcd.activa { background: #0f380f; color: #9bbc0f; }
+    .btn-volver { justify-content: center; background: #306230; color: #9bbc0f; margin-top: auto; }
+    .input-lcd { font-family: inherit; background: #8bac0f; color: #0f380f; border: 2px solid #0f380f; padding: .6rem; font-size: 16px; width: 100%; text-align: center; outline: none; border-radius: 0; }
+    .zona-juego { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; flex: 1; font-size: .46rem; line-height: 1.45; }
+    .fila { display: flex; gap: .4rem; width: 100%; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem; width: 100%; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; width: 100%; }
+    .pad { flex-shrink: 0; }
+    .controles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: .5rem; }
+    .btn-fisico {
+      font-family: inherit; background: #cbd5e1; color: #1e293b; border: 2px solid #475569; border-bottom-width: 5px;
+      padding: 1rem .1rem; border-radius: 12px; font-size: .4rem; cursor: pointer;
+    }
+    .btn-fisico:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .btn-fisico:disabled { opacity: .5; }
+    .btn-reset {
+      font-family: inherit; background: #dc2626; color: #fff; border: 2px solid #7f1d1d; border-bottom-width: 4px;
+      width: 100%; padding: .7rem; border-radius: 10px; font-size: .4rem; cursor: pointer; margin-bottom: .55rem;
+    }
+    .btn-reset:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .footer-info { font-size: .36rem; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .btn-mini { font-family: inherit; background: transparent; color: #cbd5e1; border: 1px solid #475569; padding: 6px 9px; font-size: .34rem; border-radius: 5px; cursor: pointer; }
+    .btn-mini:active { background: #475569; color: #fff; }
+  </style>
+</head>
+<body>
+
+<main class="nokia">
+  <div class="altavoz"></div>
+  <div class="marca">NOKIA 3310</div>
+
+  <div class="marco">
+    <div class="lcd">
+      <div class="cabecera">
+        <span id="vida">♥ VIVO</span>
+        <span id="titulo" onclick="abrirNombre()">ARMADILLO ✎</span>
+        <span id="dinero">$50</span>
+      </div>
+
+      <div id="v-main" class="vista activa">
+        <div class="mascota-wrap">
+          <div id="emoji">🦔</div>
+          <div id="msg">LISTO PARA JUGAR</div>
+        </div>
+        <div class="stats">
+          <div><div class="stat-txt"><span>COMIDA</span><span id="t-com">100%</span></div><div class="barra-bg"><div id="b-com" class="barra"></div></div></div>
+          <div><div class="stat-txt"><span>ENERGIA</span><span id="t-ene">100%</span></div><div class="barra-bg"><div id="b-ene" class="barra"></div></div></div>
+          <div><div class="stat-txt"><span>ALEGRIA</span><span id="t-ale">100%</span></div><div class="barra-bg"><div id="b-ale" class="barra"></div></div></div>
+        </div>
+      </div>
+
+      <div id="v-lista" class="vista">
+        <div id="subtitulo" class="subtitulo"></div>
+        <div id="lista" class="lista"></div>
+        <button class="btn-lcd btn-volver" onclick="sfx('back'); ver('v-main')">VOLVER</button>
+      </div>
+
+      <div id="v-nombre" class="vista">
+        <div class="subtitulo">NOMBRE (MAX 10)</div>
+        <div class="zona-juego">
+          <input id="inp-nombre" class="input-lcd" type="text" maxlength="10" placeholder="EJ: TITO" onkeydown="if(event.key==='Enter') guardarNombre()">
+          <div class="fila">
+            <button class="btn-lcd" style="justify-content:center" onclick="guardarNombre()">✓ OK</button>
+            <button class="btn-lcd" style="justify-content:center" onclick="borrarNombre()">✕ DEF</button>
+          </div>
+        </div>
+        <button class="btn-lcd btn-volver" onclick="sfx('back'); ver('v-main')">VOLVER</button>
+      </div>
+
+      <div id="v-save" class="vista">
+        <div class="subtitulo">GUARDAR / CARGAR</div>
+        <div class="zona-juego">
+          <div class="fila">
+            <button class="btn-lcd" style="justify-content:center" onclick="exportarArchivo()">⬇ .JSON</button>
+            <button class="btn-lcd" style="justify-content:center" onclick="$('inp-file').click()">⬆ SUBIR</button>
+          </div>
+          <input id="inp-file" type="file" accept=".json" style="display:none" onchange="importarArchivo(event)">
+          <input id="inp-codigo" class="input-lcd" style="font-size:13px;font-family:monospace" placeholder="CODIGO DE RESPALDO">
+          <div class="fila">
+            <button class="btn-lcd" style="justify-content:center" onclick="generarCodigo()">📋 COPIAR</button>
+            <button class="btn-lcd" style="justify-content:center" onclick="cargarCodigo()">↵ CARGAR</button>
+          </div>
+        </div>
+        <button class="btn-lcd btn-volver" onclick="sfx('back'); ver('v-main')">VOLVER</button>
+      </div>
+
+      <div id="v-juego" class="vista">
+        <div id="j-titulo" class="subtitulo"></div>
+        <div id="j-zona" class="zona-juego"></div>
+        <button class="btn-lcd btn-volver" onclick="sfx('back'); ver('v-main')">SALIR</button>
+      </div>
+
+      <div id="v-over" class="vista">
+        <div class="zona-juego">
+          <div style="background:#0f380f;color:#9bbc0f;padding:6px 10px;font-size:.7rem">GAME OVER</div>
+          <div style="font-size:3rem;filter:grayscale(100%) contrast(220%)">🪦</div>
+          <div id="motivo"></div>
+          <button class="btn-lcd" style="justify-content:center" onclick="reiniciar(true)">↻ REINICIAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pad">
+    <section class="controles">
+      <button id="b-comer" class="btn-fisico" onclick="abrirTienda()">COMER</button>
+      <button id="b-jugar" class="btn-fisico" onclick="abrirJuegos()">JUGAR</button>
+      <button id="b-dormir" class="btn-fisico" onclick="dormir()">DORMIR</button>
+      <button id="b-mascota" class="btn-fisico" onclick="abrirMascotas()">PET</button>
+    </section>
+
+    <button class="btn-reset" onclick="reiniciar()">↻ REINICIAR</button>
+
+    <div class="footer-info">
+      <span id="save-txt">💾 OK</span>
+      <button class="btn-mini" onclick="abrirGuardado()">💾 SAVE</button>
+      <button id="btn-snd" class="btn-mini" onclick="toggleAudio()">🔊 ON</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id), KEY = 'mascota_nokia_v3';
+  let estado = { com: 100, ene: 100, ale: 100, din: 50, compras: 0, vivo: true, mId: 'armadillo', desb: ['armadillo'], nombre: '' };
+  let timer = null, audioOn = true, ctx = null;
+  const vibrar = ms => navigator.vibrate && navigator.vibrate(ms);
+
+  const mascotas = [
+    { id:'armadillo', nom:'ARMADILLO', ok:'🦔', mal:'🪨', p:0 }, { id:'gato', nom:'GATO', ok:'🐱', mal:'😿', p:60 },
+    { id:'perro', nom:'PERRO', ok:'🐶', mal:'🥺', p:90 }, { id:'tortuga', nom:'TORTUGA', ok:'🐢', mal:'🥚', p:130 },
+    { id:'pinguino', nom:'PINGUINO', ok:'🐧', mal:'🧊', p:180 }, { id:'zorro', nom:'ZORRO', ok:'🦊', mal:'💤', p:240 },
+    { id:'dino', nom:'T-REX', ok:'🦖', mal:'🦴', p:320 }, { id:'dragon', nom:'DRAGON', ok:'🐉', mal:'🔥', p:450 }
+  ];
+  const comidas = [
+    ['🌿','HOJA',0,5], ['🌱','BROTE',5,12], ['🍎','MANZANA',10,20],
+    ['🐛','GUSANO',18,35], ['🌽','CHOCLO',26,50], ['🍉','SANDIA',35,70], ['🍯','MIEL',50,100]
+  ];
+  const juegos = [
+    ['moneda','🪙 CARA/CRUZ',15], ['reflejos','⚡ REFLEJOS',20], ['numero','🎲 1 AL 3',25],
+    ['ppt','✊ PPT',25], ['suma','➕ SUMA',30], ['resta','➖ RESTA',30],
+    ['multi','✖️ TABLA X',35], ['mayor','🃏 MAYOR',25], ['gusano','🐛 GUSANO',30],
+    ['memoria','🧠 MEMORIA',35], ['parimpar','🔢 PAR/IMP',20], ['clicks','🔥 CLICKS',35],
+    ['cofre','📦 COFRE',40], ['intruso','👀 INTRUSO',30], ['secuencia','🎹 SIMON',40], ['dado','🎯 DADO',25]
+  ];
+
+  function nota(f, d = .07, t = 'square', r = 0, v = .08) {
+    if (!audioOn) return;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain(), ini = ctx.currentTime + r;
+    o.type = t; o.frequency.setValueAtTime(f, ini);
+    g.gain.setValueAtTime(v, ini); g.gain.exponentialRampToValueAtTime(.001, ini + d);
+    o.connect(g); g.connect(ctx.destination); o.start(ini); o.stop(ini + d);
+  }
+  const sfx = tipo => ({
+    comer: () => { vibrar(15); nota(523,.06); nota(659,.08,'square',.06); },
+    jugar: () => { vibrar(20); nota(587,.05); nota(988,.08,'square',.06); },
+    dormir: () => { vibrar(25); nota(440,.1,'triangle'); nota(262,.18,'triangle',.1); },
+    mascota: () => { vibrar(15); nota(659,.06); nota(880,.08,'square',.06); },
+    buy: () => { vibrar([15,20,15]); nota(988,.06); nota(1318,.12,'square',.06); },
+    menu: () => { vibrar(10); nota(740,.04); },
+    back: () => { vibrar(10); nota(440,.05); nota(330,.06,'square',.04); },
+    err: () => { vibrar([40,30,40]); nota(180,.1,'sawtooth'); },
+    win: () => { vibrar([25,20,45]); [523,659,784,1046].forEach((f,i)=>nota(f,.08,'square',i*.06)); },
+    lose: () => { vibrar(60); [392,349,311].forEach((f,i)=>nota(f,.1,'sawtooth',i*.09)); },
+    over: () => { vibrar([90,50,140]); [330,294,262,196].forEach((f,i)=>nota(f,.18,'sawtooth',i*.14)); }
+  }[tipo] || (()=>{}))();
+
+  const toggleAudio = () => { audioOn = !audioOn; $('btn-snd').textContent = audioOn ? '🔊 ON' : '🔇 OFF'; };
+  const ver = id => { clearTimeout(timer); document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa')); $(id).classList.add('activa'); };
+  const mascotaActual = () => mascotas.find(m => m.id === estado.mId) || mascotas[0];
+  const nombreVisible = () => (estado.nombre && estado.nombre.trim()) ? estado.nombre.trim().toUpperCase() : mascotaActual().nom;
+  const guardar = () => { localStorage.setItem(KEY, JSON.stringify(estado)); $('save-txt').textContent = '💾 OK'; };
+
+  function aplicarDatos(d) {
+    estado = { com: d.com??100, ene: d.ene??100, ale: d.ale??100, din: d.din??50, compras: d.compras||0, vivo: d.vivo??true, mId: d.mId||'armadillo', desb: d.desb||['armadillo'], nombre: d.nombre||'' };
+    ['b-comer','b-jugar','b-dormir','b-mascota'].forEach(i => $(i).disabled = !estado.vivo);
+    sfx('win'); guardar(); ver('v-main'); actualizar(mascotaActual().ok, 'CARGADO!');
+  }
+  const abrirGuardado = () => { sfx('menu'); $('inp-codigo').value = ''; ver('v-save'); };
+  const exportarArchivo = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(estado)], { type: 'application/json' }));
+    a.download = `mascota-${nombreVisible().toLowerCase()}.json`; a.click(); sfx('buy'); ver('v-main');
+  };
+  const importarArchivo = e => {
+    const r = new FileReader(); r.onload = () => { try { aplicarDatos(JSON.parse(r.result)); } catch { sfx('err'); } };
+    if (e.target.files[0]) r.readAsText(e.target.files[0]);
+  };
+  const generarCodigo = () => {
+    const c = btoa(unescape(encodeURIComponent(JSON.stringify(estado))));
+    $('inp-codigo').value = c; navigator.clipboard && navigator.clipboard.writeText(c).catch(()=>{}); sfx('buy');
+  };
+  const cargarCodigo = () => { try { aplicarDatos(JSON.parse(decodeURIComponent(escape(atob($('inp-codigo').value.trim()))))); } catch { sfx('err'); } };
+
+  function reiniciar(directo = false) {
+    if (!directo && estado.vivo && !confirm('¿Reiniciar desde 0?')) return;
+    localStorage.removeItem(KEY);
+    aplicarDatos({ com:100, ene:100, ale:100, din:50, compras:0, vivo:true, mId:'armadillo', desb:['armadillo'], nombre:'' });
+  }
+  const abrirNombre = () => { if (!estado.vivo) return; sfx('menu'); $('inp-nombre').value = estado.nombre || ''; ver('v-nombre'); };
+  const guardarNombre = () => { estado.nombre = $('inp-nombre').value.trim().toUpperCase().slice(0,10); sfx('win'); ver('v-main'); actualizar(mascotaActual().ok, 'NOMBRE OK'); guardar(); };
+  const borrarNombre = () => { estado.nombre = ''; sfx('back'); ver('v-main'); actualizar(mascotaActual().ok, 'RESET NOMBRE'); guardar(); };
+
+  function actualizar(tempEmoji, aviso) {
+    const m = mascotaActual(), nom = nombreVisible();
+    $('titulo').textContent = nom + ' ✎'; $('dinero').textContent = '$' + estado.din;
+    $('vida').textContent = estado.vivo ? '♥ VIVO' : '✖ DEAD'; $('vida').className = estado.vivo ? '' : 'muerto';
+    [['com',estado.com],['ene',estado.ene],['ale',estado.ale]].forEach(([k,v]) => { $('b-'+k).style.width = v+'%'; $('t-'+k).textContent = v+'%'; });
+    if (!estado.vivo || estado.com<=0 || estado.ene<=0 || estado.ale<=0) {
+      if (estado.vivo) { estado.vivo = false; sfx('over'); $('motivo').textContent = `${nom} MURIO`; guardar(); }
+      ['b-comer','b-jugar','b-dormir','b-mascota'].forEach(i => $(i).disabled = true); ver('v-over'); return;
+    }
+    if (aviso) $('msg').textContent = aviso;
+    if (tempEmoji) { $('emoji').textContent = tempEmoji; setTimeout(() => estado.vivo && actualizar(), 600); return; }
+    const mal = estado.com<=20 || estado.ene<=20 || estado.ale<=20;
+    $('emoji').textContent = mal ? m.mal : m.ok;
+    if (!aviso) $('msg').textContent = mal ? 'CUIDALO!' : `${nom} FELIZ`;
+  }
+
+  function abrirTienda() {
+    if (!estado.vivo) return; sfx('comer'); $('subtitulo').textContent = 'COMIDA';
+    $('lista').innerHTML = comidas.map(([ico,n,b,nut]) => {
+      const p = b === 0 ? 0 : Math.round(b * (1 + estado.compras * .2));
+      return `<button class="btn-lcd" onclick="comprarComida('${ico}',${p},${nut})"><span>${ico} ${n} +${nut}%</span><span>${p?'$'+p:'GRATIS'}</span></button>`;
+    }).join(''); ver('v-lista');
+  }
+  function comprarComida(ico, p, nut) {
+    if (estado.din < p) { sfx('err'); ver('v-main'); return actualizar(mascotaActual().mal, 'SIN DINERO'); }
+    estado.din -= p; estado.com = Math.min(100, estado.com + nut); if (p > 0) estado.compras++;
+    sfx(p ? 'buy' : 'comer'); ver('v-main'); actualizar(ico, `+${nut}%`); guardar();
+  }
+  function dormir() { if (!estado.vivo) return; sfx('dormir'); ver('v-main'); estado.ene = Math.min(100, estado.ene+25); estado.com = Math.max(0, estado.com-10); actualizar('💤', '+25% ENE'); guardar(); }
+
+  function abrirMascotas() {
+    if (!estado.vivo) return; sfx('mascota'); $('subtitulo').textContent = 'MASCOTAS';
+    $('lista').innerHTML = `<button class="btn-lcd" onclick="abrirNombre()"><span>✎ NOMBRE</span><span>${nombreVisible()}</span></button>` +
+      mascotas.map(m => `<button class="btn-lcd ${m.id===estado.mId?'activa':''}" onclick="elegirMascota('${m.id}')"><span>${m.ok} ${m.nom}</span><span>${m.id===estado.mId?'USO':estado.desb.includes(m.id)?'OK':'$'+m.p}</span></button>`).join('');
+    ver('v-lista');
+  }
+  function elegirMascota(id) {
+    const m = mascotas.find(x => x.id === id);
+    if (!estado.desb.includes(id)) {
+      if (estado.din < m.p) { sfx('err'); ver('v-main'); return actualizar(mascotaActual().mal, `FALTAN $${m.p-estado.din}`); }
+      estado.din -= m.p; estado.desb.push(id); sfx('buy');
+    } else sfx('menu');
+    estado.mId = id; ver('v-main'); actualizar(m.ok, nombreVisible()); guardar();
+  }
+
+  function abrirJuegos() {
+    if (!estado.vivo) return; sfx('jugar'); $('subtitulo').textContent = 'JUEGOS (16)';
+    $('lista').innerHTML = juegos.map(([id,n,pr]) => `<button class="btn-lcd" onclick="jugar('${id}',${pr})"><span>${n}</span><span>+$${pr}</span></button>`).join('');
+    ver('v-lista');
+  }
+  function finJuego(gano, pr, txt) {
+    clearTimeout(timer); estado.com = Math.max(0, estado.com-10); estado.ene = Math.max(0, estado.ene-12); estado.ale = Math.min(100, estado.ale+(gano?20:8));
+    if (gano) { estado.din += pr; sfx('win'); } else sfx('lose');
+    ver('v-main'); actualizar(gano?'🏆':'⚽', txt); guardar();
+  }
+
+  function jugar(id, pr) {
+    if (estado.ene<=10 || estado.com<=10) { sfx('err'); ver('v-main'); return actualizar(mascotaActual().mal, 'DEBIL'); }
+    sfx('menu'); ver('v-juego'); const z = $('j-zona'), rnd = n => Math.floor(Math.random()*n);
+    $('j-titulo').textContent = juegos.find(j => j[0] === id)[1];
+
+    if (id === 'moneda') z.innerHTML = `<div class="fila">${['CARA','CRUZ'].map(l=>`<button class="btn-lcd" style="justify-content:center" onclick="finJuego('${l}'===(Math.random()<.5?'CARA':'CRUZ'),${pr},'${l}')">${l}</button>`).join('')}</div>`;
+    else if (id === 'reflejos') {
+      z.innerHTML = `<span id="rf-t">ESPERA...</span><button id="rf-b" class="btn-lcd" style="justify-content:center;padding:1.2rem" disabled>ESPERA</button>`;
+      let ok = false; timer = setTimeout(() => { ok = true; nota(1200,.08); $('rf-t').textContent = 'AHORA!'; $('rf-b').textContent = 'YA!'; $('rf-b').disabled = false; }, 1000+rnd(1800));
+      $('rf-b').onclick = () => ok && finJuego(true, pr, `+$${pr}`);
+    } else if (id === 'numero') { const s = rnd(3)+1; z.innerHTML = `<div class="fila">${[1,2,3].map(n=>`<button class="btn-lcd" style="justify-content:center" onclick="finJuego(${n===s},${pr},'ERA ${s}')">${n}</button>`).join('')}</div>`; }
+    else if (id === 'ppt') { const o=['✊','✋','✌️'], c=rnd(3); z.innerHTML = `<div class="fila">${o.map((x,i)=>`<button class="btn-lcd" style="justify-content:center;font-size:1.1rem" onclick="finJuego(${(i-c+3)%3===1},${pr},'CPU ${o[c]}')">${x}</button>`).join('')}</div>`; }
+    else if (['suma','resta','multi'].includes(id)) {
+      const a=rnd(9)+2, b=rnd(7)+2, res=id==='suma'?a+b:id==='resta'?a+10-b:a*b, sig=id==='suma'?`${a}+${b}`:id==='resta'?`${a+10}-${b}`:`${a}x${b}`;
+      z.innerHTML = `${sig}?<div class="grid2">${[res,res+2,res-1,res+4].sort(()=>Math.random()-.5).map(v=>`<button class="btn-lcd" style="justify-content:center" onclick="finJuego(${v===res},${pr},'ERA ${res}')">${v}</button>`).join('')}</div>`;
+    } else if (id === 'mayor') { const v=rnd(9)+2, oc=v===11?10:rnd(10)+1; z.innerHTML = `[${v}]<div class="fila"><button class="btn-lcd" style="justify-content:center" onclick="finJuego(${oc>v},${pr},'ERA ${oc}')">MAY</button><button class="btn-lcd" style="justify-content:center" onclick="finJuego(${oc<v},${pr},'ERA ${oc}')">MEN</button></div>`; }
+    else if (id === 'gusano') { const p=rnd(6); z.innerHTML = `<div class="grid3">${[0,1,2,3,4,5].map(i=>`<button class="btn-lcd" style="justify-content:center;font-size:1.1rem" onclick="finJuego(${i===p},${pr},'${i===p?'OK!':'NO'}')">${i===p?'🐛':'🟫'}</button>`).join('')}</div>`; timer = setTimeout(()=>finJuego(false,0,'ESCAPE!'),1800); }
+    else if (id === 'memoria') { const c=100+rnd(900); z.innerHTML = `<b>[${c}]</b>`; timer = setTimeout(()=>{ sfx('menu'); z.innerHTML = `<div class="grid2">${[c,c+11,c-10,c+22].sort(()=>Math.random()-.5).map(v=>`<button class="btn-lcd" style="justify-content:center" onclick="finJuego(${v===c},${pr},'ERA ${c}')">${v}</button>`).join('')}</div>`; },1200); }
+    else if (id === 'parimpar') { const n=rnd(20)+1; z.innerHTML = `[${n}]<div class="fila"><button class="btn-lcd" style="justify-content:center" onclick="finJuego(${n%2===0},${pr},'${n%2?'IMP':'PAR'}')">PAR</button><button class="btn-lcd" style="justify-content:center" onclick="finJuego(${n%2!==0},${pr},'${n%2?'IMP':'PAR'}')">IMP</button></div>`; }
+    else if (id === 'clicks') { let t=0; z.innerHTML = `<span id="cl-t">12 (3s): 0</span><button id="cl-b" class="btn-lcd" style="justify-content:center;padding:1.3rem">TAP!</button>`; $('cl-b').onclick=()=>{ t++; vibrar(10); $('cl-t').textContent=`12 (3s): ${t}`; if(t>=12) finJuego(true,pr,`+$${pr}`); }; timer = setTimeout(()=>finJuego(false,0,`${t}/12`),3000); }
+    else if (id === 'cofre') { const g=rnd(3)+1; z.innerHTML = `<div class="fila">${[1,2,3].map(n=>`<button class="btn-lcd" style="justify-content:center" onclick="finJuego(${n===g},${pr},'${n===g?'ORO!':'BOOM'}')">📦${n}</button>`).join('')}</div>`; }
+    else if (id === 'intruso') { const [a,b]=[['🍎','🍏'],['🌑','🌕'],['⬛','⬜'],['🔺','🔻']][rnd(4)], p=rnd(6); z.innerHTML = `2s:<div class="grid3">${[0,1,2,3,4,5].map(i=>`<button class="btn-lcd" style="justify-content:center;font-size:1.1rem" onclick="finJuego(${i===p},${pr},'${i===p?'OK!':'NO'}')">${i===p?b:a}</button>`).join('')}</div>`; timer = setTimeout(()=>finJuego(false,0,'TIEMPO!'),2000); }
+    else if (id === 'secuencia') {
+      const s = [0,1,2].map(() => ['A','B','C'][rnd(3)]);
+      z.innerHTML = `<div style="font-size:.42rem">MEMORIZA:</div><div style="font-size:1.1rem;letter-spacing:4px;margin:.4rem 0"><b>${s.join(' ')}</b></div>`;
+      timer = setTimeout(() => {
+        sfx('menu');
+        let p = 0;
+        z.innerHTML = `<div id="sm-t" style="font-size:.42rem">REPITE (0/3):</div><div class="fila">${['A','B','C'].map(l => `<button class="btn-lcd" style="justify-content:center;font-size:.7rem;padding:.9rem" onclick="chkS('${l}')">${l}</button>`).join('')}</div>`;
+        window.chkS = l => {
+          if (l === s[p]) {
+            nota(500 + p * 150, .06);
+            p++;
+            $('sm-t').textContent = `REPITE (${p}/3):`;
+            if (p === 3) finJuego(true, pr, `PRO! +$${pr}`);
+          } else {
+            finJuego(false, 0, `ERA ${s.join(' ')}`);
+          }
+        };
+      }, 1500);
+    }
+    else if (id === 'dado') { const c=rnd(6)+1, t=rnd(6)+1; z.innerHTML = `CPU:[${c}]<button class="btn-lcd" style="justify-content:center;padding:1rem" onclick="finJuego(${t>c},${pr},'T:${t}')">🎲 TIRAR</button>`; }
+  }
+
+  setInterval(() => { if (!estado.vivo) return; estado.com=Math.max(0,estado.com-2); estado.ene=Math.max(0,estado.ene-2); estado.ale=Math.max(0,estado.ale-2); actualizar(); guardar(); }, 6000);
+  const saved = localStorage.getItem(KEY); if (saved) Object.assign(estado, JSON.parse(saved));
+  actualizar(null, saved ? 'CARGADO!' : 'LISTO');
+</script>
+</body>
+</html>
